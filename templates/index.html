@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Municipality Service Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css')}}"> <!--jinja process -->
+</head>
+<body>
+    
+    <h1>Welome to the Municipality Service Portal</h1>
+
+    <h2>My Device</h2>
+
+    <p>Make: {{ device["make"]}}</p>
+    <p>Model: {{ device["model"]}}</p>
+    <p>Asset Number: {{ device["asset_number"]}}</p>
+    <p>Serial Number: {{ device["serial_number"]}}</p>
+    <p>Warranty: {{ device["warranty"]}}</p>
+
+
+    <h2>My Tickets</h2>
+
+    {% for ticket in tickets %} <!--Jinja for loop-->
+
+    <h3>{{ ticket["title"]}}</h3>
+
+    <p>Description: {{ ticket["description"]}}</p>
+    <p>Status: {{ ticket["Status"]}}</p>
+    <p>Priority: {{ticket["priority"]}}</p>
+    <p>Submitted: {{ ticket["created_at"]}}</p>
+
+    {% endfor %} <!--closing jinja loop-->
+
+    <h2>Submit a Ticket</h2>
+
+    <form method="POST" action="/submit-ticket"><!--using post send data to the server-->
+
+        <label for="title">Problem Title:</label>
+        <input type="text" id="title" name="title" required>
+
+        <br><br>
+
+        <label for="description">Describe the problem</label>
+        <textarea id="description" name="description" required></textarea>
+
+        <br><br>
+
+        <label for="priority">Priority:</label>
+
+        <select id="priority" name="priority">
+            <option value="Normal">Normal</option>
+            <option value="High">High</option>
+            <option value="Urgent">Urgent</option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">Submit Ticket</button>
+    </form>
+
+</body>
+</html>
