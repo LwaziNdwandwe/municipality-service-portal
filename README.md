@@ -1,174 +1,146 @@
 # Municipality Service Portal
 
-A Flask based internal service portal designed to help municipal employees access IT services and manage common IT support needs.
+A Flask-based internal IT service portal for municipal employees, and my hands-on **DevOps practice project**.
 
-The portal is currently under active development. The long-term goal is to provide employees with a central place to manage IT related services, including support tickets, device information and internal staff services.
+The app gives staff one place to view their assigned devices and log IT support tickets. Alongside the app, I use this repo to practise DevOps: each new skill I learn (virtualisation, provisioning, CI/CD, containers, cloud) gets applied here, so the repo's history shows that progress.
 
-## Current Features
+> **Status:** Active development. The app is a work in progress, and so is the infrastructure around it. See the [DevOps roadmap](#devops-roadmap).
 
-### Device Management
+---
 
-* View the device assigned to the logged-in user
-* Display device make and model
-* Display asset number
-* Display serial number
-* Display warranty information
+## DevOps roadmap
 
-### IT Support Tickets
+- [x] Version control with Git and GitHub
+- [x] Run the app on an Ubuntu Linux VM with **Vagrant** (port forwarding restricted to localhost)
+- [x] Document every setup step in a [setup log](docs/setup-log.md)
+- [ ] Automated provisioning: `vagrant up` installs and starts the app with no manual steps (Bash)
+- [ ] CI with **GitHub Actions**: automated checks on every push
+- [ ] Containerise the app with **Docker**
+- [ ] CD pipeline: build and deploy automatically
+- [ ] Deploy to **AWS**, with infrastructure defined in **Terraform**
+- [ ] Monitoring: health-check endpoint and basic alerts
 
-* Submit IT support tickets
-* Describe the problem or issue
-* Select ticket priority
-* View submitted tickets
-* View ticket status
-* View the date and time a ticket was submitted
+---
 
-## Planned Features
+## Current features
 
-The following features are planned for future development:
+### Device management
+- View the device assigned to the logged-in user
+- Device make and model, asset number, serial number and warranty information
 
-* User authentication and login
-* User-specific dashboards
-* IT technician ticket management
-* Ticket assignment to IT technicians
-* Ticket status updates
-* Manager notifications when tickets are submitted
-* Internal staff phonebook and extension directory
-* Improved device management
-* User and department management
+### IT support tickets
+- Submit a ticket with a problem description and priority
+- View submitted tickets with their status and the date and time submitted
 
-## Technologies Used
+## Planned app features
+- User authentication and login
+- User-specific dashboards
+- Technician ticket management and assignment
+- Ticket status updates
+- Manager notifications when tickets are submitted
+- Internal staff phonebook and extension directory
+- User and department management
 
-* Python
-* Flask
-* SQLite
-* Jinja2
-* HTML
-* CSS
-* Git
-* GitHub
+---
 
-## Project Structure
+## Technologies
 
-```text
-municipality-service-portal/
-│
-├── app.py
-├── database.py
-├── seed.py
-├── check_database.py
-├── requirements.txt
-├── .gitignore
-├── README.md
-│
-├── static/
-│   └── css/
-│       └── style.css
-│
-└── templates/
-    └── index.html
+| Area | Tools |
+|---|---|
+| Application | Python, Flask, Jinja2, HTML, CSS |
+| Database | SQLite |
+| Infrastructure | Vagrant, VirtualBox, Ubuntu 22.04, Bash |
+| Version control | Git, GitHub |
+
+---
+
+## How it works
+
+```
+Browser (Windows host)
+   │  http://127.0.0.1:5050
+   ▼
+Vagrant port forwarding (localhost only)
+   │
+   ▼
+Ubuntu VM ── Flask application
+                ├── Displays user device information
+                ├── Retrieves submitted tickets
+                └── Receives new ticket submissions
+                        │
+                        ▼
+                  SQLite database (users, devices, tickets)
 ```
 
-## How It Works
+---
 
-The application is built using Flask and uses SQLite as its database.
+## Running the project
 
-The main application flow is:
+### Option 1: On a Vagrant VM (recommended)
 
-```text
-User
-  │
-  ▼
-Flask Application
-  │
-  ├── Displays user device information
-  │
-  ├── Retrieves submitted tickets
-  │
-  └── Receives new ticket submissions
-          │
-          ▼
-       SQLite Database
-```
-
-The database contains tables for users, devices, and tickets. Flask communicates with the SQLite database to retrieve and store application data.
-
-## Running the Project
-
-### 1. Clone the Repository
+Requires [VirtualBox](https://www.virtualbox.org/) and [Vagrant](https://www.vagrantup.com/).
 
 ```bash
 git clone https://github.com/LwaziNdwandwe/municipality-service-portal.git
-```
-
-### 2. Navigate to the Project
-
-```bash
 cd municipality-service-portal
+vagrant up
+vagrant ssh
 ```
 
-### 3. Create a Virtual Environment
+Inside the VM:
 
 ```bash
-python -m venv .venv
+sudo apt update
+sudo apt install -y python3-venv python3-pip
+python3 -m venv ~/venv
+source ~/venv/bin/activate
+cd /vagrant
+pip install -r requirements.txt
+python database.py
+python seed.py
+flask --app app run --host=0.0.0.0 --port=5050
 ```
 
-### 4. Activate the Virtual Environment
+Then open **http://127.0.0.1:5050** in your browser.
 
-On Windows PowerShell:
+These manual steps will be replaced by an automated provisioning script (see the roadmap).
+
+### Option 2: Locally on Windows
 
 ```powershell
+git clone https://github.com/LwaziNdwandwe/municipality-service-portal.git
+cd municipality-service-portal
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-### 5. Install Dependencies
-
-```bash
 pip install -r requirements.txt
-```
-
-### 6. Create the Database
-
-```bash
 python database.py
-```
-
-### 7. Add Test Data
-
-```bash
 python seed.py
-```
-
-### 8. Run the Application
-
-```bash
 python app.py
 ```
 
-The application can then be accessed through the local Flask development server.
+---
 
-## Project Status
+## Project structure
 
-**Status: Active Development**
+```
+municipality-service-portal/
+├── app.py               # Flask application
+├── database.py          # Creates the database and tables
+├── seed.py              # Adds test data
+├── check_database.py    # Checks database contents
+├── requirements.txt     # Python dependencies
+├── Vagrantfile          # Ubuntu VM definition
+├── docs/
+│   └── setup-log.md     # Step-by-step setup log, including issues and fixes
+├── static/css/style.css
+└── templates/index.html
+```
 
-This project is being developed as a practical software development project to explore and apply concepts including:
-
-* Web application development
-* Flask
-* Python
-* Database design
-* SQL and SQLite
-* CRUD operations
-* Jinja2 templating
-* Git and GitHub
-* Software development practices
-
-New features and improvements will be added as development continues.
+---
 
 ## Author
 
 **Lwazi Ndwandwe**
+IT Technician moving into DevOps | Final-year BSc IT
 
-IT Technician | Final-Year BSc IT Student | Aspiring Software Developer
-
-GitHub: [LwaziNdwandwe](https://github.com/LwaziNdwandwe)
+GitHub: [LwaziNdwandwe](https://github.com/LwaziNdwandwe) · LinkedIn: [lwazi-ndwandwe](https://linkedin.com/in/lwazi-ndwandwe-26057b198)
