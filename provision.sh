@@ -19,6 +19,13 @@ echo ">>> Installing Python dependencies"
 sudo -u vagrant "$VENV_DIR/bin/pip" install --upgrade pip
 sudo -u vagrant "$VENV_DIR/bin/pip" install -r "$APP_DIR/requirements.txt"
 
+echo ">>> Setting up database (if missing)"
+if [ ! -f "$APP_DIR/portal.db" ]; then
+  cd "$APP_DIR"
+  sudo -u vagrant "$VENV_DIR/bin/python" database.py
+  sudo -u vagrant "$VENV_DIR/bin/python" seed.py
+fi
+
 echo ">>> Installing systemd service"
 cat > /etc/systemd/system/portal.service <<EOF
 [Unit]
