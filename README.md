@@ -13,7 +13,7 @@ The app gives staff one place to view their assigned devices and log IT support 
 - [x] Version control with Git and GitHub
 - [x] Run the app on an Ubuntu Linux VM with **Vagrant** (port forwarding restricted to localhost)
 - [x] Document every setup step in a [setup log](docs/setup-log.md)
-- [ ] Automated provisioning: `vagrant up` installs and starts the app with no manual steps (Bash)
+- [x] Automated provisioning: `vagrant up` installs and starts the app with no manual steps (Bash)
 - [ ] CI with **GitHub Actions**: automated checks on every push
 - [ ] Containerise the app with **Docker**
 - [ ] CD pipeline: build and deploy automatically
